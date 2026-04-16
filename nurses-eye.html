@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nurse's Eye – NPWT Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #0066CC;
+            --color-primary-dark: #0052A3;
+            --color-success: #00A86B;
+            --color-warning: #FF8C00;
+            --color-error: #DC3545;
+            --color-bg: #F8F9FA;
+            --color-surface: #FFFFFF;
+            --color-text: #1A1A1A;
+            --color-text-muted: #6C757D;
+            --color-border: #DEE2E6;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-lg: 0 12px 32px rgba(0,0,0,0.16);
+            --radius: 12px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--color-surface);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+            color: white;
+            padding: 24px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-text h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            font-size: 11px;
+            opacity: 0.9;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .user-menu {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        .user-menu:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Mode Badge */
+        .mode-badge {
+            margin-top: 16px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .mode-badge.lidar {
+            background: rgba(0, 168, 107, 0.2);
+            border: 1px solid rgba(0, 168, 107, 0.3);
+        }
+
+        .mode-badge.estimation {
+            background: rgba(255, 140, 0, 0.2);
+            border: 1px solid rgba(255, 140, 0, 0.3);
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .mode-badge.lidar .badge-dot {
+            background: var(--color-success);
+        }
+
+        .mode-badge.estimation .badge-dot {
+            background: var(--color-warning);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 24px 20px 100px;
+        }
+
+        .section {
+            margin-bottom: 32px;
+            animation: slideUp 0.5s ease;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-icon {
+            font-size: 20px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        /* Camera View */
+        .camera-view {
+            position: relative;
+            background: #000;
+            border-radius: var(--radius);
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .camera-placeholder {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            padding: 40px 20px;
+        }
+
+        .camera-placeholder-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+
+        .scan-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .scan-frame {
+            position: absolute;
+            border: 3px solid var(--color-success);
+            border-radius: 12px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70%;
+            height: 60%;
+            animation: scanPulse 2s infinite;
+            box-shadow: 0 0 20px rgba(0, 168, 107, 0.5);
+        }
+
+        .scan-corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--color-success);
+        }
+
+        .scan-corner.tl { top: 0; left: 0; border-right: none; border-bottom: none; }
+        .scan-corner.tr { top: 0; right: 0; border-left: none; border-bottom: none; }
+        .scan-corner.bl { bottom: 0; left: 0; border-right: none; border-top: none; }
+        .scan-corner.br { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 102, 204, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--color-bg);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-border);
+        }
+
+        .btn-warning {
+            background: var(--color-warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #E67E00;
+        }
+
+        .btn-success {
+            background: var(--color-success);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 168, 107, 0.3);
+        }
+
+        .btn-success:hover {
+            background: #008F5D;
+        }
+
+        /* Measurement Display */
+        .measurements {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .measurement-item {
+            background: var(--color-bg);
+            border-radius: 10px;
+            padding: 16px 12px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .measurement-item:hover {
+            border-color: var(--color-primary);
+            background: white;
+        }
+
+        .measurement-label {
+            font-size: 11px;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .measurement-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .measurement-value.approximate {
+            color: var(--color-warning);
+        }
+
+        .measurement-value.approximate::before {
+            content: '~';
+        }
+
+        .measurement-unit {
+            font-size: 13px;
+            color: var(--color-text-muted);
+            margin-left: 2px;
+        }
+
+        /* Shape Classification */
+        .shape-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: var(--color-bg);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        /* Foam Recommendations */
+        .foam-recommendation {
+            background: linear-gradient(135deg, #E8F4F8 0%, #D5E8F0 100%);
+            border: 2px solid var(--color-primary);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .foam-size {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 8px;
+        }
+
+        .foam-dimensions {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--color-text-muted);
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .cut-size {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+
+        .cut-size-label {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .cut-size-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+
+        /* Clinical Steps */
+        .steps-list {
+            list-style: none;
+            counter-reset: step-counter;
+        }
+
+        .step-item {
+            counter-increment: step-counter;
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: var(--color-bg);
+            border-radius: 10px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--color-primary);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .step-item:hover::before {
+            opacity: 1;
+        }
+
+        .step-item:hover {
+            background: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .step-number::before {
+            content: counter(step-counter);
+        }
+
+        .step-content {
+            flex: 1;
+            padding-top: 4px;
+        }
+
+        .step-text {
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--color-text);
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: slideDown 0.4s ease;
+        }
+
+        .alert-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .alert-message {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .alert-warning {
+            background: #FFF3E0;
+            border: 1px solid #FFB74D;
+            color: #E65100;
+        }
+
+        .alert-info {
+            background: #E3F2FD;
+            border: 1px solid #64B5F6;
+            color: #1565C0;
+        }
+
+        .alert-success {
+            background: #E8F5E9;
+            border: 1px solid #81C784;
+            color: #2E7D32;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: modalSlideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-header {
+            padding: 24px 24px 16px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--color-text);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px 24px;
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 480px;
+            width: 100%;
+            background: var(--color-surface);
+            border-top: 1px solid var(--color-border);
+            padding: 12px 20px 20px;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .nav-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* History List */
+        .history-item {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .history-item:hover {
+            border-color: var(--color-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .history-date {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            font-weight: 600;
+        }
+
+        .history-mode-badge {
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .history-mode-badge.lidar {
+            background: rgba(0, 168, 107, 0.1);
+            color: var(--color-success);
+        }
+
+        .history-mode-badge.estimation {
+            background: rgba(255, 140, 0, 0.1);
+            color: var(--color-warning);
+        }
+
+        .history-measurements {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--color-text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes scanPulse {
+            0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.02); }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-2 {
+            margin-top: 16px;
+        }
+
+        .mb-2 {
+            margin-bottom: 16px;
+        }
+
+        /* Loading State */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .app-container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">👁️</div>
+                    <div class="logo-text">
+                        <h1>Nurse's Eye</h1>
+                        <p>NPWT Assistant</p>
+                    </div>
+                </div>
+                <div class="user-menu" onclick="showUserMenu()">
+                    <span>👤</span>
+                </div>
+            </div>
+            <div id="modeBadge" class="mode-badge hidden">
+                <span class="badge-dot"></span>
+                <span id="modeText">Checking device...</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Welcome Screen -->
+            <div id="welcomeScreen">
+                <div class="section">
+                    <h2 class="section-title">
+                        <span class="section-icon">🎯</span>
+                        Quick Start
+                    </h2>
+                    <div class="card">
+                        <h3 style="margin-bottom: 12px; font-size: 16px;">Streamline Your NPWT Workflow</h3>
+                        <p style="color: var(--color-text-muted); margin-bottom: 20px; font-size: 14px; line-height: 1.6;">
+                            Measure wound dimensions with precision, get instant foam recommendations, and follow step-by-step guidance.
+                        </p>
+                        <button class="btn btn-primary" onclick="startScan()">
+                            <span>📸</span>
+                            Start New Scan
+                        </button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">
+                        <span class="section-icon">📋</span>
+                        Recent Cases
+                    </h2>
+                    <div id="historyContainer">
+                        <!-- History items will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">
+                        <span class="section-icon">ℹ️</span>
+                        Key Benefits
+                    </h2>
+                    <div class="alert alert-info">
+                        <span class="alert-icon">⚡</span>
+                        <div class="alert-content">
+                            <div class="alert-title">50-70% Faster</div>
+                            <div class="alert-message">Reduce foam preparation time significantly</div>
+                        </div>
+                    </div>
+                    <div class="alert alert-success">
+                        <span class="alert-icon">✓</span>
+                        <div class="alert-content">
+                            <div class="alert-title">±5% Accuracy</div>
+                            <div class="alert-message">LiDAR-enabled precision measurements</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scanning Screen -->
+            <div id="scanningScreen" class="hidden">
+                <div class="section">
+                    <h2 class="section-title">
+                        <span class="section-icon">📸</span>
+                        Wound Scanning
+                    </h2>
+                    
+                    <div class="camera-view">
+                        <div class="camera-placeholder">
+                            <div class="camera-placeholder-icon">📷</div>
+                            <p>Camera preview would appear here</p>
+                            <p style="font-size: 12px; margin-top: 8px;">Position wound within frame</p>
+                        </div>
+                        <div class="scan-overlay">
+                            <div class="scan-frame">
+                                <div class="scan-corner tl"></div>
+                                <div class="scan-corner tr"></div>
+                                <div class="scan-corner bl"></div>
+                                <div class="scan-corner br"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="scanningAlert" class="alert alert-info">
+                        <span class="alert-icon">ℹ️</span>
+                        <div class="alert-content">
+                            <div class="alert-title">Position Wound</div>
+                            <div class="alert-message">Center the wound within the scanning frame. Ensure good lighting and stable positioning.</div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-success" onclick="captureWound()">
+                        <span>✓</span>
+                        Capture Measurement
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="resultsScreen" class="hidden">
+                <div class="section">
+                    <h2 class="section-title">
+                        <span class="section-icon">📊</span>
+                        Wound Measurements
+                    </h2>
+
+                    <div id="estimationWarning" class="alert alert-warning hidden">
+                        <span class="alert-icon">⚠️</span>
+                        <div class="alert-content">
+                            <div class="alert-title">Measurement Confidence Reduced</div>
+                            <div class="alert-message">Manual verification recommended. Depth measurements are approximate.</div>
+                        </div>
+                    </div>
+
+                    <div class="measurements">
+                        <div class="measurement-item">
+                            <div class="measurement-label">Length</div>
+                            <div class="measurement-value" id="measureLength">
+                                <span>5.2</span>
+                                <span class="measurement-unit">cm</span>
+                            </div>
+                        </div>
+                        <div class="measurement-item">
+                            <div class="measurement-label">Width</div>
+                            <div class="measurement-value" id="measureWidth">
+                                <span>3.1</span>
+                                <span class="measurement-unit">cm</span>
+                            </div>
+                        </div>
+                        <div class="measurement-item">
+                            <div class="measurement-label">Depth</div>
+                            <div class="measurement-value" id="measureDepth">
+                                <span>2.0</span>
+                                <span class="measurement-unit">cm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <strong style="font-size: 13px; color: var(--color-text-muted); margin-right: 8px;">Shape:</strong>
+                        <span class="shape-indicator" id="shapeIndicator">
+                            <span>⬭</span>
+                            <span>Oval</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">
+                        <span class="section-icon">✂️</span>
+                        Foam Recommendation
+                    </h2>
+
+                    <div class="foam-recommendation">
+                        <div class="foam-size" id="foamSize">Small Foam</div>
+                        <div class="foam-dimensions" id="foamDimensions">10 × 7.5 × 3.2 cm</div>
+                        
+                        <div class="cut-size">
+                            <div class="cut-size-label">Cut to size:</div>
+                            <div class="cut-size-value" id="cutSize">4.8 × 2.8 cm</div>
+                        </div>
+
+                        <div class="cut-size" style="margin-top: 8px;">
+                            <div class="cut-size-label">Layers needed:</div>
+                            <div class="cut-size-value" id="layersNeeded">1</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">
+                        <span class="section-icon">📝</span>
+                        Clinical Steps
+                    </h2>
+
+                    <ol class="steps-list">
+                        <li class="step-item">
+                            <div class="step-number"></div>
+                            <div class="step-content">
+                                <div class="step-text">Prepare sterile field and ensure wound is clean and debrided</div>
+                            </div>
+                        </li>
+                        <li class="step-item">
+                            <div class="step-number"></div>
+                            <div class="step-content">
+                                <div class="step-text">Select recommended foam size from sterile packaging</div>
+                            </div>
+                        </li>
+                        <li class="step-item">
+                            <div class="step-number"></div>
+                            <div class="step-content">
+                                <div class="step-text">Mark cutting dimensions on foam using sterile marker</div>
+                            </div>
+                        </li>
+                        <li class="step-item">
+                            <div class="step-number"></div>
+                            <div class="step-content">
+                                <div class="step-text">Trim foam to recommended shape using sterile scissors</div>
+                            </div>
+                        </li>
+                        <li class="step-item">
+                            <div class="step-number"></div>
+                            <div class="step-content">
+                                <div class="step-text">Insert foam gently without overpacking the wound</div>
+                            </div>
+                        </li>
+                        <li class="step-item">
+                            <div class="step-number"></div>
+                            <div class="step-content">
+                                <div class="step-text">Ensure foam sits flush with wound edges and apply dressing</div>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="section">
+                    <button class="btn btn-primary" onclick="saveCase()">
+                        <span>💾</span>
+                        Save Case
+                    </button>
+                    <button class="btn btn-secondary mt-2" onclick="startNewScan()">
+                        <span>🔄</span>
+                        Start New Scan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation (shown on results screen) -->
+        <div id="bottomNav" class="bottom-nav hidden">
+            <div class="nav-actions">
+                <button class="btn btn-secondary" onclick="backToHome()">
+                    <span>←</span>
+                    Back
+                </button>
+                <button class="btn btn-success" onclick="saveCase()">
+                    <span>💾</span>
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LiDAR Detection Modal -->
+    <div id="lidarModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">⚠️ LiDAR Not Detected</h3>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 16px; line-height: 1.6;">
+                    LiDAR sensor not detected on this device. Measurements will be estimated and may be less accurate (±10-20% vs ±5% with LiDAR).
+                </p>
+                <div class="alert alert-warning" style="margin-bottom: 0;">
+                    <span class="alert-icon">⚠️</span>
+                    <div class="alert-content">
+                        <div class="alert-title">Proceed with Caution</div>
+                        <div class="alert-message">Manual verification of all measurements is strongly recommended.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="switchDevice()" style="flex: 1;">
+                    <span>📱</span>
+                    Switch Device
+                </button>
+                <button class="btn btn-warning" onclick="proceedEstimation()" style="flex: 1;">
+                    <span>→</span>
+                    Proceed
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let appState = {
+            hasLiDAR: false,
+            currentMode: null,
+            currentMeasurements: null,
+            history: []
+        };
+
+        // Initialize App
+        function initApp() {
+            checkLiDARCapability();
+            loadHistory();
+            renderHistory();
+        }
+
+        // Check LiDAR Capability
+        function checkLiDARCapability() {
+            // Simulate LiDAR detection
+            // In production, this would check for:
+            // - navigator.mediaDevices capabilities
+            // - WebXR depth sensing support
+            // - iOS device model detection
+            
+            const userAgent = navigator.userAgent;
+            const isIPhone = /iPhone/.test(userAgent);
+            
+            // Simulate: iPhone Pro models have LiDAR
+            // For demo, we'll randomly assign
+            appState.hasLiDAR = Math.random() > 0.5;
+            
+            updateModeBadge();
+        }
+
+        // Update Mode Badge
+        function updateModeBadge() {
+            const badge = document.getElementById('modeBadge');
+            const modeText = document.getElementById('modeText');
+            
+            badge.classList.remove('hidden');
+            
+            if (appState.hasLiDAR) {
+                badge.classList.remove('estimation');
+                badge.classList.add('lidar');
+                modeText.textContent = 'High Accuracy Mode (LiDAR)';
+                appState.currentMode = 'lidar';
+            } else {
+                badge.classList.remove('lidar');
+                badge.classList.add('estimation');
+                modeText.textContent = 'Estimation Mode (No LiDAR)';
+                appState.currentMode = 'estimation';
+            }
+        }
+
+        // Start Scan
+        function startScan() {
+            if (!appState.hasLiDAR) {
+                document.getElementById('lidarModal').classList.add('active');
+            } else {
+                proceedToScanning();
+            }
+        }
+
+        // Switch Device
+        function switchDevice() {
+            document.getElementById('lidarModal').classList.remove('active');
+            alert('Please switch to a LiDAR-enabled device (iPhone 12 Pro or newer) for high accuracy measurements.');
+        }
+
+        // Proceed with Estimation Mode
+        function proceedEstimation() {
+            document.getElementById('lidarModal').classList.remove('active');
+            proceedToScanning();
+        }
+
+        // Proceed to Scanning Screen
+        function proceedToScanning() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('scanningScreen').classList.remove('hidden');
+            
+            // Simulate scanning process
+            setTimeout(() => {
+                const alert = document.getElementById('scanningAlert');
+                alert.classList.remove('alert-info');
+                alert.classList.add('alert-success');
+                alert.querySelector('.alert-title').textContent = 'Ready to Capture';
+                alert.querySelector('.alert-message').textContent = 'Wound positioned correctly. Press capture when ready.';
+            }, 2000);
+        }
+
+        // Capture Wound
+        function captureWound() {
+            // Simulate capture and processing
+            const button = event.target;
+            const originalHTML = button.innerHTML;
+            button.innerHTML = '<span class="loading-spinner"></span> Processing...';
+            button.disabled = true;
+
+            setTimeout(() => {
+                // Generate simulated measurements
+                generateMeasurements();
+                
+                // Show results
+                document.getElementById('scanningScreen').classList.add('hidden');
+                document.getElementById('resultsScreen').classList.remove('hidden');
+                document.getElementById('bottomNav').classList.remove('hidden');
+                
+                button.innerHTML = originalHTML;
+                button.disabled = false;
+            }, 2500);
+        }
+
+        // Generate Simulated Measurements
+        function generateMeasurements() {
+            const isEstimation = appState.currentMode === 'estimation';
+            
+            // Simulate wound measurements
+            const length = (Math.random() * 5 + 3).toFixed(1);
+            const width = (Math.random() * 3 + 2).toFixed(1);
+            const depth = (Math.random() * 2 + 1).toFixed(1);
+            
+            appState.currentMeasurements = {
+                length: parseFloat(length),
+                width: parseFloat(width),
+                depth: parseFloat(depth),
+                shape: ['Oval', 'Circular', 'Irregular'][Math.floor(Math.random() * 3)],
+                mode: appState.currentMode,
+                timestamp: new Date()
+            };
+            
+            // Update UI
+            updateMeasurementDisplay();
+            updateFoamRecommendation();
+            
+            // Show estimation warning if needed
+            if (isEstimation) {
+                document.getElementById('estimationWarning').classList.remove('hidden');
+                document.querySelectorAll('.measurement-value').forEach(el => {
+                    el.classList.add('approximate');
+                });
+            }
+        }
+
+        // Update Measurement Display
+        function updateMeasurementDisplay() {
+            const m = appState.currentMeasurements;
+            
+            document.querySelector('#measureLength span').textContent = m.length;
+            document.querySelector('#measureWidth span').textContent = m.width;
+            document.querySelector('#measureDepth span').textContent = m.depth;
+            
+            const shapeIcons = { 'Oval': '⬭', 'Circular': '●', 'Irregular': '▲' };
+            document.getElementById('shapeIndicator').innerHTML = `
+                <span>${shapeIcons[m.shape]}</span>
+                <span>${m.shape}</span>
+            `;
+        }
+
+        // Update Foam Recommendation
+        function updateFoamRecommendation() {
+            const m = appState.currentMeasurements;
+            const isEstimation = appState.currentMode === 'estimation';
+            
+            // Foam selection logic
+            let foamType, foamDims, cutLength, cutWidth, layers;
+            
+            if (m.length <= 9.5 && m.width <= 7) {
+                foamType = 'Small';
+                foamDims = '10 × 7.5 × 3.2 cm';
+                cutLength = (m.length - 0.4).toFixed(1);
+                cutWidth = (m.width - 0.3).toFixed(1);
+            } else if (m.length <= 17.5 && m.width <= 12) {
+                foamType = 'Medium';
+                foamDims = '18 × 12.5 × 3.2 cm';
+                cutLength = (m.length - 0.5).toFixed(1);
+                cutWidth = (m.width - 0.4).toFixed(1);
+            } else {
+                foamType = 'Large';
+                foamDims = '26 × 15 × 3.2 cm';
+                cutLength = (m.length - 0.5).toFixed(1);
+                cutWidth = (m.width - 0.5).toFixed(1);
+            }
+            
+            layers = m.depth > 2.5 ? 2 : 1;
+            
+            // Update UI
+            document.getElementById('foamSize').textContent = `${foamType} Foam${isEstimation ? ' (Verify before cutting)' : ''}`;
+            document.getElementById('foamDimensions').textContent = foamDims;
+            document.getElementById('cutSize').textContent = `${cutLength} × ${cutWidth} cm`;
+            document.getElementById('layersNeeded').textContent = isEstimation ? `${layers} (Approximate)` : layers;
+        }
+
+        // Save Case
+        function saveCase() {
+            if (!appState.currentMeasurements) return;
+            
+            // Add to history
+            appState.history.unshift({
+                ...appState.currentMeasurements,
+                id: Date.now()
+            });
+            
+            // Save to localStorage
+            localStorage.setItem('nursesEyeHistory', JSON.stringify(appState.history));
+            
+            // Show confirmation
+            alert('Case saved successfully! ✓');
+            
+            // Auto-delete image (simulated)
+            setTimeout(() => {
+                console.log('Session image auto-deleted after 5 minutes');
+            }, 300000); // 5 minutes
+        }
+
+        // Start New Scan
+        function startNewScan() {
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('bottomNav').classList.add('hidden');
+            appState.currentMeasurements = null;
+            startScan();
+        }
+
+        // Back to Home
+        function backToHome() {
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('bottomNav').classList.add('hidden');
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            renderHistory();
+        }
+
+        // Load History
+        function loadHistory() {
+            const saved = localStorage.getItem('nursesEyeHistory');
+            if (saved) {
+                appState.history = JSON.parse(saved);
+            } else {
+                // Add sample data for demo
+                appState.history = [
+                    {
+                        id: 1,
+                        length: 5.2,
+                        width: 3.1,
+                        depth: 2.0,
+                        shape: 'Oval',
+                        mode: 'lidar',
+                        timestamp: new Date(Date.now() - 86400000)
+                    },
+                    {
+                        id: 2,
+                        length: 7.8,
+                        width: 4.5,
+                        depth: 1.5,
+                        shape: 'Circular',
+                        mode: 'estimation',
+                        timestamp: new Date(Date.now() - 172800000)
+                    }
+                ];
+            }
+        }
+
+        // Render History
+        function renderHistory() {
+            const container = document.getElementById('historyContainer');
+            
+            if (appState.history.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--color-text-muted); padding: 20px;">No previous cases</p>';
+                return;
+            }
+            
+            container.innerHTML = appState.history.slice(0, 5).map(item => {
+                const date = new Date(item.timestamp);
+                const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                return `
+                    <div class="history-item">
+                        <div class="history-header">
+                            <div class="history-date">${dateStr}</div>
+                            <div class="history-mode-badge ${item.mode}">
+                                ${item.mode === 'lidar' ? 'LiDAR' : 'Estimation'}
+                            </div>
+                        </div>
+                        <div class="history-measurements">
+                            <span>${item.length} × ${item.width} × ${item.depth} cm</span>
+                            <span>•</span>
+                            <span>${item.shape}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Show User Menu
+        function showUserMenu() {
+            alert('User menu: Profile, Settings, Logout');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
